@@ -10,7 +10,7 @@ instructions. Links in this file are relative to this file (`vendor/actra/coding
   - [formatting.md](standards/formatting.md), [naming.md](standards/naming.md), [php.md](standards/php.md)
   - [performance.md](standards/performance.md), [security.md](standards/security.md),
     [html-javascript.md](standards/html-javascript.md), [i18n.md](standards/i18n.md)
-  - [testing.md](standards/testing.md), [tooling.md](standards/tooling.md)
+  - [refactoring.md](standards/refactoring.md), [testing.md](standards/testing.md), [tooling.md](standards/tooling.md)
   - [versioning.md](standards/versioning.md), [git.md](standards/git.md)
   - Craft CMS projects: [craft.md](standards/craft.md)
 - Key rules: PER Coding Style, `declare(strict_types=1);` and the copyright header in every PHP file, `final` by

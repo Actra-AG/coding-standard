@@ -3,6 +3,12 @@
 Changes of the Actra coding standard, newest first. ⚠️ marks changes that may make `composer check` of existing
 projects fail or that change how projects work.
 
+## v2.7.0 (2026-12-10)
+
+- New standard [refactoring.md](standards/refactoring.md), based on Martin Fowler's "Refactoring": no duplicated
+  code, small behaviour-preserving steps, refactoring and features in separate commits, code smells and their usual
+  refactoring. Binding for new and changed code; existing code is cleaned up when touched. No action needed in projects.
+
 ## v2.6.0 (2026-11-25)
 
 - `vendor/bin/deploy` deploys to named targets: the new optional `deploy.json` keys `targets` (servers, e.g. stage and
