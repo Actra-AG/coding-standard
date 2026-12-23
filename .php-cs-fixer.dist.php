@@ -48,5 +48,7 @@ return new Config()
                 __DIR__ . '/src',
                 __DIR__ . '/tests',
             ])
+            // Syntax of PHP 8.6, a parse error on PHP 8.5: remove this once the package requires PHP 8.6
+            ->notPath('Unit/phpstan/data/partial-application.php')
             ->append([__FILE__, __DIR__ . '/templates/.php-cs-fixer.dist.php']),
     );

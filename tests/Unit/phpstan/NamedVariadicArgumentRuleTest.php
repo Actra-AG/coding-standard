@@ -42,4 +42,15 @@ final class NamedVariadicArgumentRuleTest extends RuleTestCase
             [sprintf($message, 'arrays', 'array_merge()', 'arrays'), 37],
         ]);
     }
+
+    public function testReportsNamedArgumentsForTheVariadicParameterInPartialFunctionApplications(): void
+    {
+        $message = 'Named argument %s: of built-in %s is collected by its variadic parameter $%s, which throws an '
+            . 'ArgumentCountError at runtime. Pass these arguments positionally.';
+
+        $this->analyse(files: [__DIR__ . '/data/partial-application.php'], expectedErrors: [
+            [sprintf($message, 'arrays', 'array_map()', 'arrays'), 41],
+            [sprintf($message, 'values', 'sprintf()', 'values'), 42],
+        ]);
+    }
 }

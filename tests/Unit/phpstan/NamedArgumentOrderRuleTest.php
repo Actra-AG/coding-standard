@@ -45,4 +45,20 @@ final class NamedArgumentOrderRuleTest extends RuleTestCase
             [sprintf($message, 'str_pad()', 'length, string', 'string, length'), 35],
         ]);
     }
+
+    public function testReportsPartialFunctionApplicationsNotInParameterOrder(): void
+    {
+        $message = 'Named arguments of %s are not in the order of its parameters: given %s, expected %s.';
+
+        $this->analyse(files: [__DIR__ . '/data/partial-application.php'], expectedErrors: [
+            [sprintf($message, 'str_pad()', 'length, string', 'string, length'), 34],
+            [sprintf($message, NamedArgumentOrderRuleTest::MAILER . '::send()', 'subject, to', 'to, subject'), 35],
+            [sprintf($message, NamedArgumentOrderRuleTest::MAILER . '::create()', 'tls, host', 'host, tls'), 36],
+            [
+                sprintf($message, NamedArgumentOrderRuleTest::FORMAT, 'width, text, break', 'text, width, break'),
+                37,
+            ],
+            [sprintf($message, 'str_pad()', 'length, string', 'string, length'), 38],
+        ]);
+    }
 }

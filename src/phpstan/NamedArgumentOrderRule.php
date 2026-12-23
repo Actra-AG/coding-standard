@@ -11,7 +11,7 @@ namespace actra\codingStandard\phpstan;
 
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ParametersAcceptorSelector;
 use PHPStan\Rules\Rule;
@@ -22,7 +22,7 @@ use PHPStan\Rules\RuleErrorBuilder;
  * order; readers and reviewers expect the declared one. Calls PHPStan cannot resolve, calls with spread arguments and
  * named arguments collected by a variadic parameter are skipped; positional arguments come first anyway.
  *
- * @implements Rule<CallLike>
+ * @implements Rule<Expr>
  */
 final readonly class NamedArgumentOrderRule implements Rule
 {
@@ -33,36 +33,29 @@ final readonly class NamedArgumentOrderRule implements Rule
     #[Override]
     public function getNodeType(): string
     {
-        return CallLike::class;
+        return Expr::class;
     }
 
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        if ($node->isFirstClassCallable()) {
+        $arguments = CallArguments::fromExpression(node: $node);
+        if ($arguments === null || count(value: $arguments->names) < 2) {
             return [];
         }
-        $args = $node->getArgs();
-        $namedArgs = [];
-        foreach ($args as $arg) {
+        foreach ($arguments->boundArgs as $arg) {
             if ($arg->unpack) {
                 return [];
             }
-            if ($arg->name !== null) {
-                $namedArgs[] = $arg->name->toString();
-            }
         }
-        if (count(value: $namedArgs) < 2) {
-            return [];
-        }
-        $callee = $this->calleeFinder->find(node: $node, scope: $scope);
+        $callee = $this->calleeFinder->find(node: $arguments->call, scope: $scope);
         if ($callee === null) {
             return [];
         }
 
         $parametersAcceptor = ParametersAcceptorSelector::selectFromArgs(
             scope: $scope,
-            args: $args,
+            args: $arguments->boundArgs,
             parametersAcceptors: $callee->getVariants(),
             namedArgumentsVariants: $callee->getNamedArgumentsVariants(),
         );
@@ -74,15 +67,15 @@ final readonly class NamedArgumentOrderRule implements Rule
         }
         // Position of each named argument in the given order; names without a declared parameter go to a variadic
         // parameter or are reported by PHPStan itself
-        $given = [];
-        foreach ($namedArgs as $name) {
-            if (array_key_exists(key: $name, array: $positions)) {
-                $given[$name] = $positions[$name];
-            }
-        }
-        $expected = $given;
-        asort(array: $expected);
+        $given = $this->positionsInGivenOrder(names: $arguments->names, positions: $positions);
+        $expected = $this->sorted(positions: $given);
         if ($given === $expected) {
+            return [];
+        }
+        // The closure of a partial function application takes its parameters in the order of the named placeholders:
+        // `format(width: ?, text: ?)` is a closure ($width, $text), so a different order of them is intended
+        $placeholders = $this->positionsInGivenOrder(names: $arguments->namedPlaceholders, positions: $positions);
+        if ($placeholders !== $this->sorted(positions: $placeholders)) {
             return [];
         }
 
@@ -96,5 +89,35 @@ final readonly class NamedArgumentOrderRule implements Rule
                 ->identifier(identifier: 'actra.namedArgumentOrder')
                 ->build(),
         ];
+    }
+
+    /**
+     * @param list<string>       $names
+     * @param array<string, int> $positions
+     *
+     * @return array<string, int>
+     */
+    private function positionsInGivenOrder(array $names, array $positions): array
+    {
+        $given = [];
+        foreach ($names as $name) {
+            if (array_key_exists(key: $name, array: $positions)) {
+                $given[$name] = $positions[$name];
+            }
+        }
+
+        return $given;
+    }
+
+    /**
+     * @param array<string, int> $positions
+     *
+     * @return array<string, int>
+     */
+    private function sorted(array $positions): array
+    {
+        asort(array: $positions);
+
+        return $positions;
     }
 }

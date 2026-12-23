@@ -11,7 +11,7 @@ namespace actra\codingStandard\phpstan;
 
 use Override;
 use PhpParser\Node;
-use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr;
 use PHPStan\Analyser\Scope;
 use PHPStan\Reflection\ExtendedMethodReflection;
 use PHPStan\Reflection\FunctionReflection;
@@ -30,7 +30,7 @@ use ReflectionParameter;
  * arguments to another callable are skipped. Remove the rule once PHPStan reports these calls itself
  * (https://github.com/phpstan/phpstan/issues/14408).
  *
- * @implements Rule<CallLike>
+ * @implements Rule<Expr>
  */
 final readonly class NamedVariadicArgumentRule implements Rule
 {
@@ -55,25 +55,17 @@ final readonly class NamedVariadicArgumentRule implements Rule
     #[Override]
     public function getNodeType(): string
     {
-        return CallLike::class;
+        return Expr::class;
     }
 
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        if ($node->isFirstClassCallable()) {
+        $arguments = CallArguments::fromExpression(node: $node);
+        if ($arguments === null || $arguments->names === []) {
             return [];
         }
-        $namedArgs = [];
-        foreach ($node->getArgs() as $arg) {
-            if ($arg->name !== null) {
-                $namedArgs[] = $arg->name->toString();
-            }
-        }
-        if ($namedArgs === []) {
-            return [];
-        }
-        $callee = $this->calleeFinder->find(node: $node, scope: $scope);
+        $callee = $this->calleeFinder->find(node: $arguments->call, scope: $scope);
         if ($callee === null || !$this->isBuiltin(callee: $callee)) {
             return [];
         }
@@ -97,7 +89,7 @@ final readonly class NamedVariadicArgumentRule implements Rule
         }
 
         $errors = [];
-        foreach ($namedArgs as $name) {
+        foreach ($arguments->names as $name) {
             if (array_key_exists(key: $name, array: $parameterNames)) {
                 continue;
             }

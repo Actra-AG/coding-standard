@@ -17,6 +17,12 @@ projects fail or that change how projects work.
      [template](templates/.php-cs-fixer.dist.php)), otherwise PHP-CS-Fixer 3.95 refuses to run. Remove an own
      `'ternary_operator_spaces' => false`: the shared rule set switches the rule off on PHP 8.6.
   3. Add `#[Override]` to constants that override a constant of a parent class or interface; PHPStan reports them.
+- ⚠️ `actra.namedArgumentOrder` and `actra.namedVariadicArgument` also check partial function applications: PHPStan may
+  report new errors in projects that already use them. Put the arguments in the declared order, and pass the arguments
+  of a variadic parameter of a built-in positionally (`array_map(?, $a, $b)`). Several named placeholders in a different
+  order are not reported, because they define the parameter order of the closure ([php.md](standards/php.md),
+  section 4).
+- Requires PHPStan 2.4: older versions crash on partial function application. `composer update` installs it.
 - Libraries run a full `composer update` before a release, because CI installs the newest tools
   ([versioning.md](standards/versioning.md), section 8).
 

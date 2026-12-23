@@ -103,6 +103,8 @@ declare(strict_types=1);
 - Named arguments follow the parameter order of the called function: `create(logger: $logger, title: 'overview')`
   for `create(Logger $logger, string $title)`. PHP accepts any order, but readers and reviewers expect the declared
   one. PHPStan reports a different order (`actra.namedArgumentOrder`, see [tooling.md](tooling.md), section 3).
+  Exception: the order of several named placeholders of a partial function application is the parameter order of the
+  closure (`str_pad(length: ?, string: ?)` is a closure `($length, $string)`), so it may differ if that is intended.
 - Refer to the own class by its name (`FormField::create()`), not `self::` / `static::`. `static::` only where late
   static binding is intended.
 - `match` instead of `switch`. No `@` error suppression.

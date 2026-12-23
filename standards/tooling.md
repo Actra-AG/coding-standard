@@ -80,7 +80,7 @@ costs AI assistants fewer tokens. While iterating, run only the affected tests
   The own rules in [src/phpstan/](../src/phpstan) (autoloaded by Composer) report rules of this standard that no
   extension covers: `actra.namedArgumentOrder` reports named arguments that are not in the order of the parameters,
   `actra.namedVariadicArgument` named arguments for the variadic parameter of a PHP built-in (see [php.md](php.md),
-  section 4).
+  section 4). Both also check partial function applications (`str_pad(string: ?, length: 3)`).
 - The project only adds `phpVersion` (matching the minimum PHP version), the analysed paths and, if needed, the
   baseline. Analysed paths include all PHP code (`src/`, `tests/`, application code). Only generated code (caches,
   generated data files) is excluded. Do not lower the level, disable rules or add exclusions for hand-written code.
