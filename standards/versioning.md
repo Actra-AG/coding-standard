@@ -123,6 +123,8 @@ Before: `FormField::create(name: 'email')`. After: `FormField::create(name: 'ema
   entries since the installed version and apply them, also the non-breaking ones (e.g. new rules for code touched in
   the release). Release only with a green `composer check`. So rules, PHPStan configuration and fixes arrive early,
   and breaking changes never pile up into one large migration.
+  - Libraries do not commit `composer.lock`, so CI installs the newest tools: a local `composer check` with older ones
+    (e.g. PHPStan) can be green while CI fails. Run a full `composer update` before the release.
   - Libraries that lock the minor version (`~6.2.0`) raise the constraint to the latest minor version. The lower bound
     still follows the rule below; "latest" means the installed version and the locked minor version.
   - If an update needs a larger migration, release the pending changes first and do the migration in its own release,

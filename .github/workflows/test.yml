@@ -24,12 +24,16 @@ jobs:
       - name: Test bin/deploy
         run: tests/deploy-test.sh
   php:
+    strategy:
+      matrix:
+        # The minimum version of composer.json and the current release
+        php: ['8.5', '8.6']
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: ${{ matrix.php }}
       - name: Install dependencies
         run: composer install --no-interaction --no-progress
       - name: Check code style, static analysis and tests

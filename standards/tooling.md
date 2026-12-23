@@ -122,7 +122,11 @@ costs AI assistants fewer tokens. While iterating, run only the affected tests
   text, with PHP-CS-Fixer's (experimental) `RuleCustomisationPolicyInterface`.
 - The rule set implements PER Coding Style (risky rules included), `declare(strict_types=1);`, `=== null` instead of
   `is_null()`, no Yoda conditions, ordered and unused imports, trailing commas in multi-line lists and the PHP 8.5
-  migration rules.
+  migration rules (PHP-CS-Fixer has no PHP 8.6 set yet).
+- PHP-CS-Fixer 3.95 supports the syntax up to PHP 8.5 only. Until it supports PHP 8.6, `.php-cs-fixer.dist.php` calls
+  `setUnsupportedPhpVersionAllowed(true)` (see [template](../templates/.php-cs-fixer.dist.php)), and the shared rule set
+  switches off `ternary_operator_spaces` when it runs on PHP 8.6 or newer: the rule takes the placeholder of a partial
+  function application (`trim(string: ?)`) for a ternary operator. Projects do not switch it off themselves.
 - Fixers that rewrite function calls or comparisons without supporting named arguments or without knowing the types
   are disabled: `strict_param`, `strict_comparison`, `modernize_types_casting`, `pow_to_exponentiation`,
   `random_api_migration`. PHPStan reports missing `strict` parameters, loose comparisons (`==`) and insecure calls

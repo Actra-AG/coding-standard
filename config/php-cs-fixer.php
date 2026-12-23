@@ -45,6 +45,9 @@ return [
         'sort_algorithm' => 'alpha',
     ],
     'single_quote' => true,
+    // Takes the placeholder of a partial function application (`trim(string: ?)`, PHP 8.6) for a ternary operator:
+    // remove this line once PHP-CS-Fixer supports PHP 8.6 (@PER-CS enables the rule)
+    'ternary_operator_spaces' => PHP_VERSION_ID < 80600,
     'trailing_comma_in_multiline' => [
         'elements' => ['arguments', 'array_destructuring', 'arrays', 'match', 'parameters'],
     ],

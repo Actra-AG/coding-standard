@@ -4,7 +4,8 @@ includes:
     - phpstan-baseline.neon
 
 parameters:
-    phpVersion: 80500
+    # The minimum PHP version of composer.json
+    phpVersion: 80600
     paths:
         - src
         - tests

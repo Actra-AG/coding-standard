@@ -33,6 +33,8 @@ $header = $headerFactory(
 
 return new Config()
     ->setRiskyAllowed(true)
+    // PHP-CS-Fixer 3.95 supports the syntax up to PHP 8.5 only: remove this once it supports PHP 8.6
+    ->setUnsupportedPhpVersionAllowed(true)
     ->setParallelConfig(ParallelConfigFactory::detect())
     ->setRules([
         ...$rules,

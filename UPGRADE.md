@@ -3,6 +3,23 @@
 Changes of the Actra coding standard, newest first. ⚠️ marks changes that may make `composer check` of existing
 projects fail or that change how projects work.
 
+## v2.8.0 (2026-12-23)
+
+- Target version PHP 8.6 for new projects and wherever the server and the dependencies support it
+  ([php.md](standards/php.md)); projects on PHP 8.5 stay valid until their server is switched, and this package still
+  installs on PHP 8.5. No action needed in projects that stay on PHP 8.5.
+- New PHP 8.6 features to use: `clamp()` and partial function application (`strtolower(string: ?)`) for closures that
+  only forward one call ([php.md](standards/php.md), section 3).
+- To switch a project to PHP 8.6:
+  1. Set `"php": ">=8.6"` in `composer.json`, `phpVersion: 80600` in `phpstan.neon`, and PHP 8.6 in
+     `.ddev/config.yaml` and the CI workflow. Run `composer update`.
+  2. Add `->setUnsupportedPhpVersionAllowed(true)` to `.php-cs-fixer.dist.php` (see
+     [template](templates/.php-cs-fixer.dist.php)), otherwise PHP-CS-Fixer 3.95 refuses to run. Remove an own
+     `'ternary_operator_spaces' => false`: the shared rule set switches the rule off on PHP 8.6.
+  3. Add `#[Override]` to constants that override a constant of a parent class or interface; PHPStan reports them.
+- Libraries run a full `composer update` before a release, because CI installs the newest tools
+  ([versioning.md](standards/versioning.md), section 8).
+
 ## v2.7.0 (2026-12-10)
 
 - New standard [refactoring.md](standards/refactoring.md), based on Martin Fowler's "Refactoring": no duplicated

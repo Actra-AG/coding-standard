@@ -1,7 +1,8 @@
 # PHP
 
-Target version: the current PHP release (at the time of writing PHP 8.5). Each project states its minimum version in
-`composer.json`.
+Target version: the current PHP release (at the time of writing PHP 8.6) for new projects and wherever the server and
+the dependencies support it. Existing projects on PHP 8.5 stay valid until their server is switched. Each project states
+its minimum version in `composer.json` and uses only features of that version.
 
 ## 1. Structure
 
@@ -87,7 +88,9 @@ declare(strict_types=1);
   in one place, and throw a meaningful exception on invalid data (see [security.md](security.md), section 2).
 - Prefer immutable objects (`readonly`, `with…()` methods returning a modified copy) and `DateTimeImmutable`.
 - Use new PHP features where they make code clearer (pipe operator `|>`, `#[\NoDiscard]` on methods whose result must
-  be used, `clone()` with properties, property hooks, asymmetric visibility). Never just to show off.
+  be used, `clone()` with properties, property hooks, asymmetric visibility; from PHP 8.6 `clamp()` and partial function
+  application for closures that only forward one call: `strtolower(string: ?)` instead of
+  `fn(string $value): string => strtolower(string: $value)`). Never just to show off.
 
 ## 4. Style
 
